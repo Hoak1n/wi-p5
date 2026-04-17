@@ -2,20 +2,23 @@ import { pages } from "./pages.js";
 import { setState } from "./state.js";
 import { initFormLogic } from "./formHandler.js";
 
+// function to create a router
 export function createRouter() {
-  // function to render page content
   const render = (path) => {
     const root = document.getElementById("app");
+    const repoName = "/wi-p5";
+
+    let cleanPath = path.replace(repoName, "");
 
     // designate the page content based on the path
     let pageKey;
-    if (path === "/" || path === "/index.html") {
+    if (cleanPath === "" || cleanPath === "/" || cleanPath === "/index.html") {
       pageKey = "home";
     } else {
-      pageKey = path.replace("/", "");
+      pageKey = cleanPath.replace("/", "");
     }
 
-    // render the page content or show 404 if not found
+    // render the page content if it exists, otherwise show 404
     if (pages[pageKey]) {
       root.innerHTML = pages[pageKey]();
       if (pageKey === "contacts") {
@@ -26,23 +29,14 @@ export function createRouter() {
     }
   };
 
-  // function to handle navigation
   const navigate = (path) => {
-    // History API to change URL without reloading
     window.history.pushState({}, "", path);
-
-    // Update state with the new path
     setState("currentPage", path);
-
-    // Render the new page content
     render(path);
   };
 
-  // Handle browser navigation (back/forward)
   window.addEventListener("click", (e) => {
-    // Check if the clicked element is a link with data-link attribute
     const link = e.target.closest("[data-link]");
-
     if (link) {
       e.preventDefault();
       const path = link.getAttribute("href");
@@ -50,11 +44,9 @@ export function createRouter() {
     }
   });
 
-  // Handle browser back/forward buttons
   window.addEventListener("popstate", () => {
     render(window.location.pathname);
   });
 
-  // Initial render based on the current URL
   render(window.location.pathname);
 }
